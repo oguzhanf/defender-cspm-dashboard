@@ -649,6 +649,7 @@ $workbookJson = @"
 
 $workbook = $workbookJson | ConvertFrom-Json
 $serializedData = $workbook | ConvertTo-Json -Depth 100 -Compress
+$serializedData = $serializedData -replace "\\'", "'"
 
 $template = [ordered]@{
     '$schema' = 'https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#'
@@ -714,6 +715,11 @@ if ($outputDirectory -and -not (Test-Path $outputDirectory)) {
 }
 
 $templateJson = $template | ConvertTo-Json -Depth 100
-$templateJson = $templateJson.Replace('\u0027', "'")
+$templateJson = $templateJson -replace "\\'", "'"
+$templateJson = $templateJson.Replace("[parameters(\u0027workbookId\u0027)]", "[parameters('workbookId')]")
+$templateJson = $templateJson.Replace("[parameters(\u0027workbookDisplayName\u0027)]", "[parameters('workbookDisplayName')]")
+$templateJson = $templateJson.Replace("[parameters(\u0027workbookSourceId\u0027)]", "[parameters('workbookSourceId')]")
+$templateJson = $templateJson.Replace("[parameters(\u0027workbookType\u0027)]", "[parameters('workbookType')]")
+$templateJson = $templateJson.Replace("[resourceId(\u0027Microsoft.Insights/workbooks\u0027, parameters(\u0027workbookId\u0027))]", "[resourceId('Microsoft.Insights/workbooks', parameters('workbookId'))]")
 [System.IO.File]::WriteAllText($OutputPath, $templateJson, (New-Object System.Text.UTF8Encoding($false)))
 Write-Host "Workbook template written to $OutputPath"
